@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { Wall } from '../types';
+import { useT } from '../i18n';
 
 const CELL_SIZE = 60;
 const WALL_THICKNESS = 9;
@@ -25,12 +26,12 @@ const viewRow = (row: number) => 8 - row;
 const viewWallRow = (row: number) => 7 - row;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
 
-const LEVEL_LABEL: Record<string, string> = {
-  Easy: '🌱 쉬움',
-  Normal: '🍀 보통',
-  Hard: '🔥 어려움',
-  VeryHard: '⚡ 매우 어려움',
-  Expert: '👑 전문가',
+const LEVEL_EMOJI: Record<string, string> = {
+  Easy: '🌱',
+  Normal: '🍀',
+  Hard: '🔥',
+  VeryHard: '⚡',
+  Expert: '👑',
 };
 
 interface DragState {
@@ -124,6 +125,7 @@ interface GameBoardProps {
 }
 
 export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
+  const t = useT();
   const gameState = useGameStore();
   const { playerPos, aiPos, validMoves, walls, currentTurn, gameStatus, playerWallsLeft, aiWallsLeft, moveHistory } =
     gameState;
@@ -283,7 +285,10 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
     resetDrag();
   };
 
-  const turnLabel = !playing ? '게임 종료' : myTurn ? '내 차례' : 'AI가 생각 중…';
+  const turnLabel = !playing ? t.gameOver : myTurn ? t.myTurn : t.aiThinking;
+  const levelLabel = t.levels[gameState.aiLevel]
+    ? `${LEVEL_EMOJI[gameState.aiLevel]} ${t.levels[gameState.aiLevel]}`
+    : gameState.aiLevel;
 
   return (
     <div className="app-screen flex flex-col px-3 pt-3 pb-4 gap-3 select-none">
@@ -291,7 +296,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
       <header className="flex items-center justify-between gap-2">
         <button
           onClick={onHome}
-          aria-label="홈으로"
+          aria-label={t.goHome}
           className="w-11 h-11 rounded-2xl bg-white/10 text-xl flex items-center justify-center shadow-glow-lilac active:scale-90 transition-transform"
         >
           🏠
@@ -300,14 +305,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
           ⏱ <ElapsedTime start={gameState.gameStartTime} end={gameState.gameEndTime} />
         </div>
         <div className="px-3 py-1.5 rounded-full bg-white/10 text-sm font-semibold text-violet-100 shadow-glow-lilac whitespace-nowrap">
-          {LEVEL_LABEL[gameState.aiLevel] ?? gameState.aiLevel}
+          {levelLabel}
         </div>
       </header>
 
       {/* Status: walls left and whose turn */}
       <div className="flex items-center justify-between text-sm">
         <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-300/10 text-teal-200 shadow-glow-mint">
-          <span className="inline-block w-3 h-3 rounded-full bg-teal-300" /> 나 · 벽 <b>{playerWallsLeft}</b>
+          <span className="inline-block w-3 h-3 rounded-full bg-teal-300" /> {t.me} · {t.walls} <b>{playerWallsLeft}</b>
         </div>
         <div
           className={`px-3 py-1 rounded-full font-bold ${
@@ -317,7 +322,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
           {turnLabel}
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-pink-300/10 text-pink-200 shadow-glow-pink">
-          AI · 벽 <b>{aiWallsLeft}</b> <span className="inline-block w-3 h-3 rounded-full bg-pink-300" />
+          AI · {t.walls} <b>{aiWallsLeft}</b> <span className="inline-block w-3 h-3 rounded-full bg-pink-300" />
         </div>
       </div>
 
@@ -450,7 +455,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
         )}
       </div>
 
-      <p className="text-center text-xs text-violet-200/70">탭하거나 말을 끌어서 이동 · 칸 가장자리를 끌어서 벽 놓기</p>
+      <p className="text-center text-xs text-violet-200/70">{t.howTo}</p>
 
       {/* Bottom actions */}
       <footer className="grid grid-cols-2 gap-3">
@@ -459,14 +464,14 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
           disabled={!canGoBack}
           className="py-3 rounded-2xl font-bold bg-sky-300/15 text-sky-100 shadow-glow-sky active:scale-95 transition-transform disabled:opacity-35 disabled:shadow-none"
         >
-          ↩ 이전으로
+          {t.goBack}
         </button>
         <button
           onClick={() => setConfirmResign(true)}
           disabled={!playing}
           className="py-3 rounded-2xl font-bold bg-pink-300/15 text-pink-100 shadow-glow-pink active:scale-95 transition-transform disabled:opacity-35 disabled:shadow-none"
         >
-          🏳 포기
+          {t.resign}
         </button>
       </footer>
 
@@ -474,13 +479,13 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
       {confirmResign && playing && (
         <Overlay>
           <p className="text-4xl">🥺</p>
-          <p className="text-lg font-bold text-pink-100">정말 포기할까요?</p>
+          <p className="text-lg font-bold text-pink-100">{t.resignConfirm}</p>
           <div className="grid grid-cols-2 gap-3 w-full">
             <button
               onClick={() => setConfirmResign(false)}
               className="py-3 rounded-2xl font-bold bg-white/10 text-violet-100 active:scale-95 transition-transform"
             >
-              계속하기
+              {t.keepPlaying}
             </button>
             <button
               onClick={() => {
@@ -489,7 +494,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
               }}
               className="py-3 rounded-2xl font-bold bg-pink-400/80 text-white shadow-glow-pink active:scale-95 transition-transform"
             >
-              포기하기
+              {t.resignYes}
             </button>
           </div>
         </Overlay>
@@ -500,23 +505,23 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
         <Overlay>
           <p className="text-5xl">{gameStatus === 'won' ? '🎉' : '😢'}</p>
           <p className={`text-2xl font-extrabold ${gameStatus === 'won' ? 'text-teal-200 glow-text-mint' : 'text-pink-200 glow-text-pink'}`}>
-            {gameStatus === 'won' ? '승리!' : '패배'}
+            {gameStatus === 'won' ? t.won : t.lost}
           </p>
           <p className="text-sm text-violet-200">
-            {LEVEL_LABEL[gameState.aiLevel] ?? gameState.aiLevel} · ⏱ {formatElapsed(gameState.gameEndTime - gameState.gameStartTime)}
+            {levelLabel} · ⏱ {formatElapsed(gameState.gameEndTime - gameState.gameStartTime)}
           </p>
           <div className="grid grid-cols-2 gap-3 w-full">
             <button
               onClick={onHome}
               className="py-3 rounded-2xl font-bold bg-white/10 text-violet-100 active:scale-95 transition-transform"
             >
-              🏠 홈
+              {t.home}
             </button>
             <button
               onClick={() => gameState.startGame(gameState.aiLevel)}
               className="py-3 rounded-2xl font-bold bg-teal-300/80 text-[#1e1b3a] shadow-glow-mint active:scale-95 transition-transform"
             >
-              다시 하기
+              {t.playAgain}
             </button>
           </div>
         </Overlay>

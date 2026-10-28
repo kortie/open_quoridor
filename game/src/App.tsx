@@ -3,14 +3,17 @@ import { useGameStore } from './store/gameStore';
 import { useAuthStore } from './store/authStore';
 import { GameBoard } from './components/GameBoard';
 import { Home } from './pages/Home';
+import { About } from './pages/About';
 import { Leaderboard } from './components/Leaderboard';
 import { UserProfile } from './components/UserProfile';
 import { saveGameRecord } from './services/gameService';
 import { OFFLINE } from './config';
+import { useT } from './i18n';
 
-type Page = 'home' | 'game' | 'leaderboard' | 'profile';
+type Page = 'home' | 'game' | 'about' | 'leaderboard' | 'profile';
 
 function App() {
+  const t = useT();
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const gameStatus = useGameStore((state) => state.gameStatus);
   const gameState = useGameStore();
@@ -57,7 +60,9 @@ function App() {
   const renderContent = () => {
     switch (currentPage) {
       case 'home':
-        return <Home onGameStart={() => setCurrentPage('game')} />;
+        return <Home onGameStart={() => setCurrentPage('game')} onAbout={() => setCurrentPage('about')} />;
+      case 'about':
+        return <About onBack={() => setCurrentPage('home')} />;
       case 'game':
         return (
           <GameBoard
@@ -77,7 +82,7 @@ function App() {
                 onClick={() => setCurrentPage('home')}
                 className="mb-8 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg"
               >
-                ← 돌아가기
+                {t.back}
               </button>
               <UserProfile />
             </div>
@@ -107,7 +112,7 @@ function App() {
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
-                홈
+                {t.nav.home}
               </button>
               <button
                 onClick={() => setCurrentPage('leaderboard')}
@@ -117,7 +122,7 @@ function App() {
                     : 'text-gray-400 hover:text-white'
                 }`}
               >
-                🏆 리더보드
+                {t.nav.leaderboard}
               </button>
               {user && (
                 <button
@@ -128,7 +133,7 @@ function App() {
                       : 'text-gray-400 hover:text-white'
                   }`}
                 >
-                  👤 프로필
+                  {t.nav.profile}
                 </button>
               )}
             </div>

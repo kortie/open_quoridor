@@ -72,4 +72,6 @@ cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-de
 - 엔진에 `node:` 모듈, `process`, `Buffer`를 넣지 않는다. 앱 번들이 깨진다.
 - 엔진은 BigInt를 쓴다. Android System WebView는 67 이상이어야 하므로 `minSdkVersion`은 Capacitor 기본값(22 이상)으로 두되, 오래된 WebView에서는 동작하지 않는다는 점을 README에 적는다.
 - 워커가 3초 넘게 응답하지 않으면 `localAi`가 메인 스레드에서 얕은 탐색(depth 2)으로 대체한다. 서버의 `aiService`와 같은 정책이다.
+- 커피 후원은 앱 내 네이티브 플러그인 `android/app/.../BillingPlugin.java`(Play Billing 7.x, `MainActivity`에서 `registerPlugin`)와 `src/services/billing.ts`로 처리한다. Play Console의 인앱 상품 ID는 `coffee`이고 소모성(구매 즉시 consume)이다. 사이드로드 APK나 에뮬레이터에서는 `unavailable`로 실패하는 게 정상이고, 실제 결제 확인은 Play 내부 테스트 트랙에 올려 라이선스 테스터 계정으로 한다.
+- UI 문자열은 `src/i18n.ts`(ko/en, `useT()`)에만 둔다. 화면에 한글을 직접 쓰지 않는다. 언어 선택은 localStorage `lang`에 저장된다.
 - 난이도 조정은 앱에서 따로 하지 않는다. `backend/src/ai/config.ts`가 유일한 출처다(`quoridor-ai-difficulty` 스킬).
