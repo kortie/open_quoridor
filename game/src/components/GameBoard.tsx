@@ -25,6 +25,8 @@ const PREVIEW = '#fde68a';
 const viewRow = (row: number) => 8 - row;
 const viewWallRow = (row: number) => 7 - row;
 const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+/** Index of the grid vertex (0..9) nearest a board coordinate. */
+const nearestVertex = (v: number) => clamp(Math.round(v / CELL_SIZE), 0, 9);
 
 const LEVEL_EMOJI: Record<string, string> = {
   Easy: '🌱',
@@ -247,20 +249,29 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
       direction = Math.abs(dx) > Math.abs(dy) ? 'horizontal' : 'vertical';
     }
 
-    // The wall lies on the grid line nearest the press, starts at the pressed cell and
-    // runs two cells the way the finger moved. (Screen coordinates; flipped on placement.)
+    // Once the direction is known, the wall lies on the grid line nearest the press and is
+    // anchored at the grid vertex nearest the press. It covers the two cells trailing the
+    // vertex nearest the finger (the wall grows from the press until it is two cells long,
+    // then slides behind the finger). It is cancelled while the finger is within one cell of
+    // the press. (Screen coordinates; flipped on placement.)
     if (direction === 'horizontal') {
-      setPreviewLine({ x1: start.x, y1: start.y, x2: cur.x, y2: start.y });
-      const row = Math.floor((start.y - CELL_SIZE / 2) / CELL_SIZE);
-      const startCol = Math.floor(start.x / CELL_SIZE);
-      const col = clamp(dx >= 0 ? startCol : startCol - 1, 0, 7);
-      setPreviewWall(row >= 0 && row < 8 ? { row, col, direction: 'horizontal' } : null);
+      const startV = nearestVertex(start.x);
+      const curV = nearestVertex(cur.x);
+      const span = curV - startV;
+      const row = nearestVertex(start.y) - 1;
+      const col = span > 0 ? curV - 2 : curV;
+      const valid = Math.abs(span) >= 2 && row >= 0 && row < 8;
+      setPreviewLine(null);
+      setPreviewWall(valid ? { row, col, direction: 'horizontal' } : null);
     } else if (direction === 'vertical') {
-      setPreviewLine({ x1: start.x, y1: start.y, x2: start.x, y2: cur.y });
-      const col = Math.floor((start.x - CELL_SIZE / 2) / CELL_SIZE);
-      const startRow = Math.floor(start.y / CELL_SIZE);
-      const row = clamp(dy >= 0 ? startRow : startRow - 1, 0, 7);
-      setPreviewWall(col >= 0 && col < 8 ? { row, col, direction: 'vertical' } : null);
+      const startV = nearestVertex(start.y);
+      const curV = nearestVertex(cur.y);
+      const span = curV - startV;
+      const col = nearestVertex(start.x) - 1;
+      const row = span > 0 ? curV - 2 : curV;
+      const valid = Math.abs(span) >= 2 && col >= 0 && col < 8;
+      setPreviewLine(null);
+      setPreviewWall(valid ? { row, col, direction: 'vertical' } : null);
     } else {
       setPreviewLine({ x1: start.x, y1: start.y, x2: cur.x, y2: cur.y });
     }

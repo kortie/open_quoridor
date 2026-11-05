@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Launch splash mark: the mint and pink pawns across a lilac wall, on a soft halo.
+     Drawn inside the central 192dp of the 288dp canvas so the Android 12+ mask keeps it whole. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="288dp"
+    android:height="288dp"
+    android:viewportWidth="288"
+    android:viewportHeight="288">
+    <!-- soft lilac halo -->
+    <path
+        android:fillColor="#26c4b5fd"
+        android:pathData="M216,144 a72,72 0 1,0 -144,0 a72,72 0 1,0 144,0 z" />
+    <!-- lilac wall -->
+    <path
+        android:fillColor="#c4b5fd"
+        android:pathData="M84,138 h120 v12 h-120 z" />
+    <!-- pink pawn (AI), top -->
+    <path
+        android:fillColor="#f9a8d4"
+        android:pathData="M154,102 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 z" />
+    <!-- mint pawn (player), bottom -->
+    <path
+        android:fillColor="#5eead4"
+        android:pathData="M90,186 a22,22 0 1,0 44,0 a22,22 0 1,0 -44,0 z" />
+</vector>
