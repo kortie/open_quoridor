@@ -39,6 +39,13 @@ cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-de
 환경: Node 18 → **Capacitor 6.x** (7.x는 Node 20 이상이 필요). JDK 17, `ANDROID_HOME=~/Android/Sdk`.
 `android/local.properties`(sdk.dir)는 커밋하지 않는다.
 
+## 릴리스와 스토어 에셋
+
+- 버전: `android/app/build.gradle`의 `versionName`("1.0")과 `versionCode`(Play에 올릴 때마다 증가). About 화면은 `package.json`의 `1.0.0`을 `1.0`으로 줄여 보여 준다.
+- 서명: `android/keystore.properties`(커밋하지 않음)가 있으면 `./gradlew bundleRelease`가 서명된 AAB를 만든다. 결과물은 `wallgame-<versionName>.aab`(예: `wallgame-1.0.aab`)로 복사해 둔다. versionCode는 파일 이름에 넣지 않는다.
+- 아이콘·스플래시·스토어 그래픽은 `game/scripts/make_brand_assets.py` 하나로 만든다. 마크(이끼·테라코타 말과 황토 석벽)를 바꾸려면 이 스크립트를 고치고 `icons`를 다시 돌린다. 런처 PNG, `splash_icon.xml`, `ic_launcher_background.xml`, `store-assets/icon-512.png`가 함께 갱신된다.
+- 스크린샷은 기기 캡처에서 상태바와 내비게이션 바를 잘라 `store-assets/<ko|en>/`에 둔다(`screenshot` 서브커맨드). 피처 그래픽(`feature`)은 실제 보드 캡처를 잘라 쓴다. 가짜 화면을 만들지 않는다.
+
 ## 검증 (필수)
 
 1. `cd backend && npm test`: 엔진을 공유하므로 서버 쪽 테스트가 깨지지 않아야 한다.
@@ -52,7 +59,9 @@ cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-de
 - 앱 화면은 스크롤 없이 한 화면에 들어가야 한다. 화면 루트는 `.app-screen`(`height: 100dvh; overflow: hidden`)을 쓰고, 오프라인 빌드는 `main.tsx`가 `html.app-mode`를 붙여 문서 스크롤과 바운스를 막는다.
 - 게임 화면 구성: 상단(홈 아이콘, 진행 시간, 난이도) / 상태줄 / 남은 높이를 채우는 정사각 보드(`useSquareFit`, ResizeObserver) / 하단(이전으로, 포기). 홈 버튼은 상단에만 둔다.
 - 앱 홈에는 게임 규칙과 조작 방법 카드를 넣지 않는다(웹 빌드에만 있다).
-- 스타일: 민트(나) / 핑크(AI) / 라일락 glow. 그림자는 `tailwind.config.js`의 `shadow-glow-*`, 글자는 `glow-text-*`를 쓴다.
+- 스타일: 중세풍 Organic 팔레트. 호두나무 바닥(`ground`/`bark`), 양피지 패널(`.parchment`, sand→oat), 이끼(`moss`, 나) / 테라코타(`terracotta`, AI) / 황토(`ochre`, 선택·미리보기). 색과 그림자(`shadow-rest`, `shadow-board`)는 `tailwind.config.js`에만 정의한다. 네온 glow는 쓰지 않는다.
+- 글꼴은 IM Fell English(본문), IM Fell English SC(제목), 나눔명조(한글·숫자, `font-num`)를 `@fontsource`로 번들한다(`main.tsx`). IM Fell은 old-style 숫자라 1이 I처럼 보이므로 타이머·카운트 숫자에는 `font-num`을 쓴다. Google Fonts CDN을 쓰면 비행기 모드에서 깨진다. 폰트를 추가하면 About의 라이선스 목록(OFL)도 갱신한다.
+- 벽은 `GameBoard.tsx`의 `StoneWall`(돌 블록 석축)로 그린다. 이모지·유니코드 기호를 아이콘으로 쓰지 않고 `components/Icons.tsx`의 SVG를 쓴다.
 
 ## 규칙 일치
 
@@ -64,7 +73,7 @@ cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-de
 
 - 보드 입력은 **Pointer 이벤트**와 `touch-action: none`으로 처리한다. 마우스 이벤트만 쓰면 터치 드래그 때 `mousemove`가 오지 않아서 모바일에서 말을 옮길 수 없다(실제로 겪었다). 이동 가능한 칸은 탭으로도 이동한다.
 - 보드 SVG는 `viewBox`로 화면 폭에 맞춰 줄어든다. 좌표는 `GameBoard.tsx`의 `toBoard()`로 축척을 반영해 변환한다. `clientX - rect.left`를 SVG 단위로 그대로 쓰지 않는다.
-- SVG glow 필터를 직선(벽)에 기본 영역(바운딩 박스 비율)으로 걸면 폭이나 높이가 0이라 선이 통째로 사라진다. 선에는 `filterUnits="userSpaceOnUse"`인 `#glow-line`을 쓴다. 반대로 `translate`된 그룹 안에 그린 말에 board 좌표 영역 필터를 쓰면 왼쪽·위쪽 절반이 잘린다. 말과 원에는 `#glow`를 쓴다.
+- (지금은 보드에 glow 필터를 쓰지 않는다. 다시 넣을 때 참고) SVG glow 필터를 직선(벽)에 기본 영역(바운딩 박스 비율)으로 걸면 폭이나 높이가 0이라 선이 통째로 사라진다. 선에는 `filterUnits="userSpaceOnUse"`인 `#glow-line`을 쓴다. 반대로 `translate`된 그룹 안에 그린 말에 board 좌표 영역 필터를 쓰면 왼쪽·위쪽 절반이 잘린다. 말과 원에는 `#glow`를 쓴다.
 - `background-attachment: fixed`를 쓰지 않는다. Android WebView(에뮬레이터)에서 앱 전체가 검은 화면으로 합성됐다. 이때 CDP 캡처로는 정상으로 보였다.
 - 화면이 이상하면 WebView 원격 디버깅을 쓴다: `adb forward tcp:9333 localabstract:webview_devtools_remote_<pid>` 후 `http://localhost:9333/json`의 WebSocket으로 `Runtime.evaluate`나 `Page.captureScreenshot`을 호출한다. 디버그 빌드에서 켜져 있다.
 - 사용자 실기기가 adb에 연결돼 있어도 묻지 않고 설치하지 않는다. 검증은 에뮬레이터(`emulator -avd <AVD> -no-window`)에서 `svc wifi disable; svc data disable`로 네트워크를 끈 상태로 한다. 끝나면 네트워크를 다시 켠다.

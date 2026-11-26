@@ -76,11 +76,11 @@ function App() {
         return <Leaderboard />;
       case 'profile':
         return (
-          <div className="bg-[#0f1419] min-h-screen p-8">
+          <div className="min-h-screen p-8">
             <div className="max-w-4xl mx-auto">
               <button
                 onClick={() => setCurrentPage('home')}
-                className="mb-8 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg"
+                className="mb-8 px-4 py-2 rounded-2xl bg-bark border border-clay/50 text-oat font-bold"
               >
                 {t.back}
               </button>
@@ -95,31 +95,31 @@ function App() {
     <div>
       {/* Navigation Bar */}
       {!OFFLINE && currentPage !== 'game' && (
-        <nav className="bg-[#1a1a2e] border-b border-[#2a2a4e] px-4 py-4">
+        <nav className="bg-bark border-b border-clay/40 px-4 py-4">
           <div className="max-w-6xl mx-auto flex justify-between items-center">
             <h1
               onClick={() => setCurrentPage('home')}
-              className="text-2xl font-bold text-cyan-400 cursor-pointer hover:text-cyan-300"
+              className="font-display text-3xl tracking-[0.02em] text-sand cursor-pointer"
             >
-              🎮 QUORIDOR
+              Quoridor
             </h1>
             <div className="flex gap-4">
               <button
                 onClick={() => setCurrentPage('home')}
-                className={`px-4 py-2 rounded-lg font-semibold transition-all ${
+                className={`px-4 py-2 rounded-2xl font-bold ${
                   currentPage === 'home'
-                    ? 'bg-cyan-600 text-white'
-                    : 'text-gray-400 hover:text-white'
+                    ? 'bg-ochre text-ground'
+                    : 'text-oat hover:text-sand'
                 }`}
               >
                 {t.nav.home}
               </button>
               <button
                 onClick={() => setCurrentPage('leaderboard')}
-                className={`px-4 py-2 rounded-lg font-semibold transition-all ${
+                className={`px-4 py-2 rounded-2xl font-bold ${
                   currentPage === 'leaderboard'
-                    ? 'bg-cyan-600 text-white'
-                    : 'text-gray-400 hover:text-white'
+                    ? 'bg-ochre text-ground'
+                    : 'text-oat hover:text-sand'
                 }`}
               >
                 {t.nav.leaderboard}
@@ -127,10 +127,10 @@ function App() {
               {user && (
                 <button
                   onClick={() => setCurrentPage('profile')}
-                  className={`px-4 py-2 rounded-lg font-semibold transition-all ${
+                  className={`px-4 py-2 rounded-2xl font-bold ${
                     currentPage === 'profile'
-                      ? 'bg-cyan-600 text-white'
-                      : 'text-gray-400 hover:text-white'
+                      ? 'bg-ochre text-ground'
+                      : 'text-oat hover:text-sand'
                   }`}
                 >
                   {t.nav.profile}

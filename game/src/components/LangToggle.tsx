@@ -10,15 +10,13 @@ const OPTIONS: { lang: Lang; label: string }[] = [
 export const LangToggle: React.FC = () => {
   const { lang, setLang } = useLangStore();
   return (
-    <div className="flex rounded-full bg-white/10 p-1 shadow-glow-lilac text-xs font-bold">
+    <div className="flex rounded-full bg-bark p-1 border border-clay/50 text-xs font-bold">
       {OPTIONS.map((o) => (
         <button
           key={o.lang}
           onClick={() => setLang(o.lang)}
           aria-pressed={lang === o.lang}
-          className={`px-3 py-1 rounded-full transition-colors ${
-            lang === o.lang ? 'bg-violet-300 text-[#1e1b3a]' : 'text-violet-200'
-          }`}
+          className={`px-3 py-1 rounded-full ${lang === o.lang ? 'bg-ochre text-ground' : 'text-oat'}`}
         >
           {o.label}
         </button>
