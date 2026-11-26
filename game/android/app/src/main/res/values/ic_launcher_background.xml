@@ -1,4 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="ic_launcher_background">#FFFFFF</color>
+    <!-- Parchment behind the launcher mark (tailwind "sand"). -->
+    <color name="ic_launcher_background">#E8DCC7</color>
 </resources>

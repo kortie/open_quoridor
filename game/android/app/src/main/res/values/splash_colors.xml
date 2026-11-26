@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Same walnut as the web app background (game/src/styles/globals.css, tailwind "ground"). -->
+    <color name="splash_background">#2E2419</color>
+</resources>

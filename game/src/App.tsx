@@ -3,14 +3,17 @@ import { useGameStore } from './store/gameStore';
 import { useAuthStore } from './store/authStore';
 import { GameBoard } from './components/GameBoard';
 import { Home } from './pages/Home';
+import { About } from './pages/About';
 import { Leaderboard } from './components/Leaderboard';
 import { UserProfile } from './components/UserProfile';
 import { saveGameRecord } from './services/gameService';
 import { OFFLINE } from './config';
+import { useT } from './i18n';
 
-type Page = 'home' | 'game' | 'leaderboard' | 'profile';
+type Page = 'home' | 'game' | 'about' | 'leaderboard' | 'profile';
 
 function App() {
+  const t = useT();
   const [currentPage, setCurrentPage] = useState<Page>('home');
   const gameStatus = useGameStore((state) => state.gameStatus);
   const gameState = useGameStore();
@@ -57,7 +60,9 @@ function App() {
   const renderContent = () => {
     switch (currentPage) {
       case 'home':
-        return <Home onGameStart={() => setCurrentPage('game')} />;
+        return <Home onGameStart={() => setCurrentPage('game')} onAbout={() => setCurrentPage('about')} />;
+      case 'about':
+        return <About onBack={() => setCurrentPage('home')} />;
       case 'game':
         return (
           <GameBoard
@@ -71,13 +76,13 @@ function App() {
         return <Leaderboard />;
       case 'profile':
         return (
-          <div className="bg-[#0f1419] min-h-screen p-8">
+          <div className="min-h-screen p-8">
             <div className="max-w-4xl mx-auto">
               <button
                 onClick={() => setCurrentPage('home')}
-                className="mb-8 px-4 py-2 bg-gray-600 hover:bg-gray-700 text-white rounded-lg"
+                className="mb-8 px-4 py-2 rounded-2xl bg-bark border border-clay/50 text-oat font-bold"
               >
-                ← 돌아가기
+                {t.back}
               </button>
               <UserProfile />
             </div>
@@ -90,45 +95,45 @@ function App() {
     <div>
       {/* Navigation Bar */}
       {!OFFLINE && currentPage !== 'game' && (
-        <nav className="bg-[#1a1a2e] border-b border-[#2a2a4e] px-4 py-4">
+        <nav className="bg-bark border-b border-clay/40 px-4 py-4">
           <div className="max-w-6xl mx-auto flex justify-between items-center">
             <h1
               onClick={() => setCurrentPage('home')}
-              className="text-2xl font-bold text-cyan-400 cursor-pointer hover:text-cyan-300"
+              className="font-display text-3xl tracking-[0.02em] text-sand cursor-pointer"
             >
-              🎮 QUORIDOR
+              Quoridor
             </h1>
             <div className="flex gap-4">
               <button
                 onClick={() => setCurrentPage('home')}
-                className={`px-4 py-2 rounded-lg font-semibold transition-all ${
+                className={`px-4 py-2 rounded-2xl font-bold ${
                   currentPage === 'home'
-                    ? 'bg-cyan-600 text-white'
-                    : 'text-gray-400 hover:text-white'
+                    ? 'bg-ochre text-ground'
+                    : 'text-oat hover:text-sand'
                 }`}
               >
-                홈
+                {t.nav.home}
               </button>
               <button
                 onClick={() => setCurrentPage('leaderboard')}
-                className={`px-4 py-2 rounded-lg font-semibold transition-all ${
+                className={`px-4 py-2 rounded-2xl font-bold ${
                   currentPage === 'leaderboard'
-                    ? 'bg-cyan-600 text-white'
-                    : 'text-gray-400 hover:text-white'
+                    ? 'bg-ochre text-ground'
+                    : 'text-oat hover:text-sand'
                 }`}
               >
-                🏆 리더보드
+                {t.nav.leaderboard}
               </button>
               {user && (
                 <button
                   onClick={() => setCurrentPage('profile')}
-                  className={`px-4 py-2 rounded-lg font-semibold transition-all ${
+                  className={`px-4 py-2 rounded-2xl font-bold ${
                     currentPage === 'profile'
-                      ? 'bg-cyan-600 text-white'
-                      : 'text-gray-400 hover:text-white'
+                      ? 'bg-ochre text-ground'
+                      : 'text-oat hover:text-sand'
                   }`}
                 >
-                  👤 프로필
+                  {t.nav.profile}
                 </button>
               )}
             </div>
