@@ -7,15 +7,18 @@ import { OFFLINE } from '../config';
 import { LangToggle } from '../components/LangToggle';
 import { useT } from '../i18n';
 import { PawnMark } from '../components/Icons';
+import { hasProximity } from '../services/proximity';
 
 interface HomeProps {
   onGameStart: () => void;
+  /** Android app only: a game against a nearby phone over Bluetooth. */
+  onNearby: () => void;
   onAbout: () => void;
 }
 
 const LEVELS = ['Easy', 'Normal', 'Hard', 'VeryHard', 'Expert'] as const;
 
-export const Home: React.FC<HomeProps> = ({ onGameStart, onAbout }) => {
+export const Home: React.FC<HomeProps> = ({ onGameStart, onNearby, onAbout }) => {
   const t = useT();
   const startGame = useGameStore((state) => state.startGame);
   const user = useAuthStore((state) => state.user);
@@ -32,7 +35,9 @@ export const Home: React.FC<HomeProps> = ({ onGameStart, onAbout }) => {
 
   return (
     <div
-      className={`${OFFLINE ? 'app-screen' : 'min-h-screen'} relative text-sand flex flex-col items-center justify-center px-5 py-6`}
+      // Centred with my-auto rather than justify-center: on a short screen the content then
+      // starts below the language switch and scrolls instead of being cut off at the top.
+      className={`${OFFLINE ? 'app-screen overflow-y-auto' : 'min-h-screen'} relative text-sand flex flex-col items-center px-5 pt-14 pb-2`}
     >
       {/* Top right: user info (web) and the language switch */}
       <div className="absolute top-4 right-4 flex items-center gap-3">
@@ -47,14 +52,14 @@ export const Home: React.FC<HomeProps> = ({ onGameStart, onAbout }) => {
         <LangToggle />
       </div>
 
-      <div className="max-w-md w-full flex flex-col gap-7">
+      <div className="my-auto max-w-md w-full flex flex-col gap-4 [@media(min-height:720px)]:gap-7">
         {/* Title with the two pawns facing each other */}
-        <div className="text-center flex flex-col items-center gap-3">
+        <div className="text-center flex flex-col items-center gap-2 [@media(min-height:720px)]:gap-3">
           <div className="flex items-end gap-5">
             <span className="pawn-float"><PawnMark color="#606C38" size={44} /></span>
             <span className="pawn-float" style={{ animationDelay: '1.2s' }}><PawnMark color="#C66B3D" size={44} /></span>
           </div>
-          <h1 className="font-display text-7xl tracking-[0.02em] text-sand">Quoridor</h1>
+          <h1 className="font-display text-6xl [@media(min-height:720px)]:text-7xl tracking-[0.02em] text-sand">Quoridor</h1>
           <div className="w-24 h-px bg-ochre" />
           <p className="text-oat">{t.tagline}</p>
         </div>
@@ -109,6 +114,15 @@ export const Home: React.FC<HomeProps> = ({ onGameStart, onAbout }) => {
         >
           {t.start}
         </button>
+
+        {hasProximity() && (
+          <button
+            onClick={onNearby}
+            className="w-full bg-bark border border-ochre/70 text-sand text-lg font-bold py-3 rounded-2xl active:scale-95"
+          >
+            {t.nearby.menu}
+          </button>
+        )}
 
         <button
           onClick={onAbout}

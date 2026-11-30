@@ -45,6 +45,11 @@ cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-de
 - 서명: `android/keystore.properties`(커밋하지 않음)가 있으면 `./gradlew bundleRelease`가 서명된 AAB를 만든다. 결과물은 `wallgame-<versionName>.aab`(예: `wallgame-1.0.aab`)로 복사해 둔다. versionCode는 파일 이름에 넣지 않는다.
 - 아이콘·스플래시·스토어 그래픽은 `game/scripts/make_brand_assets.py` 하나로 만든다. 마크(이끼·테라코타 말과 황토 석벽)를 바꾸려면 이 스크립트를 고치고 `icons`를 다시 돌린다. 런처 PNG, `splash_icon.xml`, `ic_launcher_background.xml`, `store-assets/icon-512.png`가 함께 갱신된다.
 - 스크린샷은 기기 캡처에서 상태바와 내비게이션 바를 잘라 `store-assets/<ko|en>/`에 둔다(`screenshot` 서브커맨드). 피처 그래픽(`feature`)은 실제 보드 캡처를 잘라 쓴다. 가짜 화면을 만들지 않는다.
+  - 기존 스크린샷 4장은 언어마다 같은 구성이다: 1 홈, 2 AI 대국, 3 벽 놓기, 4 근처 대전.
+  - 캡처 기기는 SM-F971B 커버 화면(1248×1972)이다. 디스플레이가 둘이라 `screencap -d <id>`로 화면을 지정한다. `screenshot` 서브커맨드의 기본 자르기 값(위 110, 아래 126)은 이 화면 기준이다.
+  - 3번은 벽을 끄는 동안 미리보기가 떠 있는 장면이다. `input motionevent DOWN`과 `MOVE`만 보내 손을 떼지 않은 채 캡처한다. 방향은 두 칸(120)보다 더 끌어야 정해진다.
+  - 4번은 실제 두 기기로 BLE 대국을 연결해서 찍는다. 상대 기기 닉네임은 "친구"/"Friend"로 둔다.
+  - 피처 그래픽의 보드는 2번 캡처에서 보드 SVG 영역을 잘라 쓴다.
 
 ## 검증 (필수)
 
@@ -65,9 +70,9 @@ cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-de
 
 ## 규칙 일치
 
-- 프론트 `gameLogic.ts`의 말 이동은 엔진 `board.ts`와 같아야 한다. 직선 점프는 상대 뒤에 벽이 없을 때만 되고, 막히면 대각선 양옆으로 간다. 다르면 엔진이 고른 수가 `toMove`에서 거절되어 AI가 엉뚱한 기본 수를 둔다.
-- 벽 합법성: 같은 방향 겹침, 같은 중심점에서의 교차(이미 놓인 `walls` 목록으로 판정), 양쪽 모두 목표까지 길이 남는지를 검사한다. 엔진은 상대 말을 장애물로 보고 길을 검사해서 프론트보다 조금 더 엄격하다(공식 규칙은 말을 무시하는 프론트 쪽). 이 방향의 차이는 AI 수가 거절되는 일을 만들지 않는다.
-- 규칙을 고치면 무작위 국면에서 양쪽을 대조한다. 엔진과 `gameLogic.ts`를 esbuild로 묶어 Node에서 돌리면 된다(Node 18에서는 tsx 로더가 동작하지 않는다).
+- 규칙은 엔진 `backend/src/ai/board.ts` 한 곳에 있다. `game/src/utils/gameLogic.ts`는 `Position`/`Wall[]`을 `QState`로 바꾸는 어댑터일 뿐이므로 여기에 규칙을 다시 구현하지 않는다. UI, AI, BLE 대전의 기보 재생 검증이 같은 규칙을 써야 `toMove`가 null을 내지 않는다.
+- 벽 경로 검사는 공식 규칙대로 말을 무시한다(엔진 `state.ts`의 탐색용 사본도 같다. `tests/ai.state.test.ts`가 대조).
+- 규칙을 고치면 `board.ts`부터 고치고 `state.ts`를 맞춘 뒤 `npm test`와 `quoridor-ai-difficulty`의 게이트를 돈다. 앱 쪽을 Node에서 돌려 볼 때는 esbuild로 `--alias:@engine=../backend/src/ai`를 주고 묶는다(Node 18에서는 tsx 로더가 동작하지 않는다).
 
 ## 주의
 
@@ -79,7 +84,11 @@ cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-de
 - 사용자 실기기가 adb에 연결돼 있어도 묻지 않고 설치하지 않는다. 검증은 에뮬레이터(`emulator -avd <AVD> -no-window`)에서 `svc wifi disable; svc data disable`로 네트워크를 끈 상태로 한다. 끝나면 네트워크를 다시 켠다.
 
 - 엔진에 `node:` 모듈, `process`, `Buffer`를 넣지 않는다. 앱 번들이 깨진다.
-- 엔진은 BigInt를 쓴다. Android System WebView는 67 이상이어야 하므로 `minSdkVersion`은 Capacitor 기본값(22 이상)으로 두되, 오래된 WebView에서는 동작하지 않는다는 점을 README에 적는다.
+- `minSdkVersion`은 31이다(BLE 대전 라이브러리 `proximity`가 요구함, `docs/ble-multiplayer.md` D3). 엔진의 BigInt에 필요한 WebView 67도 이것으로 충족된다.
+- 앱 네이티브 코드는 Java(`MainActivity`, `BillingPlugin`)와 Kotlin(`ProximityPlugin`, `QuoridorReferee`)이 섞여 있다. Kotlin 플러그인은 2.2.21이고 라이브러리와 같은 버전이어야 한다. `proximity-*` AAR·JAR은 `app/libs/`에 커밋한다(`.gitignore`의 `!app/libs/proximity-*.aar` 예외). 원본은 `~/Workspace/private/ble_proximity/dist/proximity-<ver>/`이고, 가져올 때 `SHA256SUMS`로 확인한다.
+- 릴리스 빌드는 R8(`minifyEnabled true`, full mode)이다. **R8 관련 문제는 디버그 빌드에서 재현되지 않으므로 릴리스 APK로 확인한다.** 실제로 `@CapacitorPlugin(permissions = …)`의 중첩 annotation이 지워져 `getPermissionState()`가 릴리스에서만 NPE로 죽었고, `proguard-rules.pro`의 annotation keep으로 고쳤다. 플러그인이 JS로 보내는 식별자에 `::class.simpleName`을 쓰지 않는다(R8이 이름을 바꾼다). enum `.name`은 괜찮다.
+- 릴리스 APK를 에뮬레이터에서 CDP로 시험하려면 `app/src/main/assets/capacitor.config.json`(생성 파일, 커밋 안 함)의 `android`에 `"webContentsDebuggingEnabled": true`를 잠시 넣고 빌드한다. 끝나면 지우고 다시 빌드한다.
+- AGP 8.2.1의 lint(`lintVitalAnalyzeRelease`)는 Kotlin 1.9 분석기라 Kotlin 2.2 메타데이터를 읽지 못해 `e: … incompatible version of Kotlin` 줄을 찍는다. 빌드는 성공한다. 없애려면 AGP를 올려야 한다.
 - 워커가 3초 넘게 응답하지 않으면 `localAi`가 메인 스레드에서 얕은 탐색(depth 2)으로 대체한다. 서버의 `aiService`와 같은 정책이다.
 - 커피 후원은 앱 내 네이티브 플러그인 `android/app/.../BillingPlugin.java`(Play Billing 7.x, `MainActivity`에서 `registerPlugin`)와 `src/services/billing.ts`로 처리한다. Play Console의 인앱 상품 ID는 `coffee`이고 소모성(구매 즉시 consume)이다. 사이드로드 APK나 에뮬레이터에서는 `unavailable`로 실패하는 게 정상이고, 실제 결제 확인은 Play 내부 테스트 트랙에 올려 라이선스 테스터 계정으로 한다.
 - UI 문자열은 `src/i18n.ts`(ko/en, `useT()`)에만 둔다. 화면에 한글을 직접 쓰지 않는다. 언어 선택은 localStorage `lang`에 저장된다.

@@ -1,6 +1,8 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
-import { Wall } from '../types';
+import { useNetGameStore } from '../store/netGameStore';
+import { Position, Wall } from '../types';
+import { EndReason, REJECT } from '../net/protocol';
 import { useT } from '../i18n';
 import { HomeIcon, PawnMark } from './Icons';
 
@@ -156,13 +158,38 @@ const StoneWall: React.FC<{ x1: number; y1: number; x2: number; y2: number; colo
 
 interface GameBoardProps {
   onHome: () => void;
+  /** 'ai' (default): against the on-device AI. 'net': against a nearby phone over BLE. */
+  mode?: 'ai' | 'net';
 }
 
-export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
+/** What the board needs from a game, whichever store it comes from. */
+interface BoardModel {
+  playerPos: Position;
+  aiPos: Position;
+  validMoves: Position[];
+  walls: Wall[];
+  currentTurn: 'player' | 'ai';
+  gameStatus: 'playing' | 'won' | 'lost' | 'draw';
+  playerWallsLeft: number;
+  aiWallsLeft: number;
+  hoverCell: Position | null;
+  gameStartTime: number;
+  gameEndTime: number;
+  setHoverCell: (cell: Position | null) => void;
+  playerMove: (row: number, col: number) => void;
+  playerPlaceWall: (wall: Wall) => void;
+  resignGame: () => void;
+}
+
+export const GameBoard: React.FC<GameBoardProps> = ({ onHome, mode = 'ai' }) => {
   const t = useT();
-  const gameState = useGameStore();
-  const { playerPos, aiPos, validMoves, walls, currentTurn, gameStatus, playerWallsLeft, aiWallsLeft, moveHistory } =
-    gameState;
+  const net = mode === 'net';
+  const aiGame = useGameStore();
+  const netGame = useNetGameStore();
+  const gameState: BoardModel = net ? netGame : aiGame;
+  const { playerPos, aiPos, validMoves, walls, currentTurn, gameStatus, playerWallsLeft, aiWallsLeft } = gameState;
+  const moveHistory = net ? [] : aiGame.moveHistory;
+  const [confirmLeave, setConfirmLeave] = useState(false);
   const [dragState, setDragState] = useState<DragState>(NO_DRAG);
   const [previewWall, setPreviewWall] = useState<{ row: number; col: number; direction: 'horizontal' | 'vertical' } | null>(null);
   const [previewLine, setPreviewLine] = useState<{ x1: number; y1: number; x2: number; y2: number } | null>(null);
@@ -328,15 +355,39 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
     resetDrag();
   };
 
-  const turnLabel = !playing ? t.gameOver : myTurn ? t.myTurn : t.aiThinking;
-  const levelLabel = t.levels[gameState.aiLevel] ?? gameState.aiLevel;
+  const screen = netGame.ui?.screen;
+  const pausedMs = net && screen?.type === 'InSession' ? screen.pausedMs : null;
+  const turnLabel = !playing
+    ? t.gameOver
+    : !net
+      ? myTurn ? t.myTurn : t.aiThinking
+      : pausedMs != null
+        ? t.nearby.reconnecting(Math.ceil(pausedMs / 1000))
+        : netGame.sending
+          ? t.nearby.sending
+          : myTurn ? t.myTurn : t.nearby.theirTurn;
+  const levelLabel = t.levels[aiGame.aiLevel] ?? aiGame.aiLevel;
+  const opponentLabel = net ? netGame.opponentName || t.nearby.opponent : 'AI';
+  const headerLabel = net ? opponentLabel : levelLabel;
+
+  /** BLE game: leaving a game in progress counts as resigning, so ask first. */
+  const handleHome = () => {
+    if (net && playing && netGame.inGame) setConfirmLeave(true);
+    else onHome();
+  };
+
+  const won = gameStatus === 'won';
+  const resultTitle = !net
+    ? won ? t.won : t.lost
+    : netGame.result === 'void' ? t.nearby.voided : gameStatus === 'draw' ? t.nearby.draw : won ? t.won : t.lost;
+  const resultColor = won ? PLAYER : gameStatus === 'draw' ? OAT : AI;
 
   return (
     <div className="app-screen flex flex-col px-3 pt-3 pb-4 gap-3 select-none text-sand">
       {/* Top bar: home, elapsed time, level */}
       <header className="flex items-center justify-between gap-2 text-sand">
         <button
-          onClick={onHome}
+          onClick={handleHome}
           aria-label={t.goHome}
           className="w-11 h-11 rounded-2xl bg-bark border border-clay/50 text-oat flex items-center justify-center active:scale-90"
         >
@@ -346,9 +397,19 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
           <ElapsedTime start={gameState.gameStartTime} end={gameState.gameEndTime} />
         </div>
         <div className="px-3 py-1.5 rounded-full bg-bark border border-clay/50 text-sm font-bold text-oat whitespace-nowrap">
-          {levelLabel}
+          <span className="inline-block max-w-[9rem] truncate align-bottom">{headerLabel}</span>
         </div>
       </header>
+
+      {/* BLE game notices: the log failed the rules check, or the referee refused a move */}
+      {net && netGame.syncError && (
+        <p className="text-center text-sm font-bold text-terracotta">{t.nearby.syncError}</p>
+      )}
+      {net && !netGame.syncError && netGame.rejected !== null && (
+        <p className="text-center text-sm text-terracotta">
+          {netGame.rejected === REJECT.NOT_YOUR_TURN ? t.nearby.notYourTurn : t.nearby.moveRefused}
+        </p>
+      )}
 
       {/* Status: walls left and whose turn */}
       <div className="flex items-center justify-between text-sm">
@@ -361,7 +422,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
           {turnLabel}
         </div>
         <div className="flex items-center gap-1.5 px-3 py-1 rounded-full bg-sand text-ground">
-          AI · {t.walls} <b className="font-num">{aiWallsLeft}</b> <PawnMark color={AI} />
+          <span className="max-w-[5.5rem] truncate">{opponentLabel}</span> · {t.walls} <b className="font-num">{aiWallsLeft}</b> <PawnMark color={AI} />
         </div>
       </div>
 
@@ -471,17 +532,22 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
 
       {/* Bottom actions */}
       <footer className="grid grid-cols-2 gap-3">
-        <button
-          onClick={() => gameState.goBack()}
-          disabled={!canGoBack}
-          className="py-3 rounded-2xl font-bold bg-bark border border-clay/50 text-sand active:scale-95 disabled:opacity-40"
-        >
-          {t.goBack}
-        </button>
+        {/* No undo against a person. */}
+        {!net && (
+          <button
+            onClick={() => aiGame.goBack()}
+            disabled={!canGoBack}
+            className="py-3 rounded-2xl font-bold bg-bark border border-clay/50 text-sand active:scale-95 disabled:opacity-40"
+          >
+            {t.goBack}
+          </button>
+        )}
         <button
           onClick={() => setConfirmResign(true)}
-          disabled={!playing}
-          className="py-3 rounded-2xl font-bold bg-bark border border-terracotta/70 text-terracotta active:scale-95 disabled:opacity-40"
+          disabled={!playing || (net && !netGame.inGame)}
+          className={`py-3 rounded-2xl font-bold bg-bark border border-terracotta/70 text-terracotta active:scale-95 disabled:opacity-40 ${
+            net ? 'col-span-2' : ''
+          }`}
         >
           {t.resign}
         </button>
@@ -511,27 +577,78 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome }) => {
         </Overlay>
       )}
 
+      {/* BLE game: leaving during a game */}
+      {confirmLeave && playing && (
+        <Overlay>
+          <p className="text-lg font-bold">{t.nearby.leaveConfirm}</p>
+          <p className="text-sm text-bark/80">{t.nearby.leaveCountsAsResign}</p>
+          <div className="grid grid-cols-2 gap-3 w-full">
+            <button
+              onClick={() => setConfirmLeave(false)}
+              className="py-3 rounded-2xl font-bold bg-oat/60 border border-clay active:scale-95"
+            >
+              {t.keepPlaying}
+            </button>
+            <button
+              onClick={() => {
+                setConfirmLeave(false);
+                onHome();
+              }}
+              className="py-3 rounded-2xl font-bold bg-terracotta text-sand shadow-rest active:scale-95"
+            >
+              {t.nearby.leaveYes}
+            </button>
+          </div>
+        </Overlay>
+      )}
+
       {/* Result */}
       {!playing && (
         <Overlay>
-          <PawnMark color={gameStatus === 'won' ? PLAYER : AI} size={48} />
-          <p className={`font-display text-4xl ${gameStatus === 'won' ? 'text-moss' : 'text-terracotta'}`}>
-            {gameStatus === 'won' ? t.won : t.lost}
+          <PawnMark color={resultColor} size={48} />
+          <p className={`font-display text-4xl ${won ? 'text-moss' : gameStatus === 'draw' ? 'text-bark' : 'text-terracotta'}`}>
+            {resultTitle}
           </p>
           <p className="text-sm text-bark/80 font-num tabular-nums">
-            {levelLabel} · {formatElapsed(gameState.gameEndTime - gameState.gameStartTime)}
+            {net && netGame.endReason !== EndReason.Goal && netGame.endReason !== EndReason.None && (
+              <>{t.nearby.endReasons[netGame.endReason]} · </>
+            )}
+            {headerLabel} · {formatElapsed(gameState.gameEndTime - gameState.gameStartTime)}
           </p>
-          <div className="grid grid-cols-2 gap-3 w-full">
-            <button onClick={onHome} className="py-3 rounded-2xl font-bold bg-oat/60 border border-clay active:scale-95">
-              {t.home}
-            </button>
-            <button
-              onClick={() => gameState.startGame(gameState.aiLevel)}
-              className="py-3 rounded-2xl font-bold bg-moss text-sand shadow-rest active:scale-95"
-            >
-              {t.playAgain}
-            </button>
-          </div>
+          {net ? (
+            <>
+              {netGame.rematchTheirs && !netGame.rematchMine && !netGame.opponentLeft && (
+                <p className="text-sm font-bold text-moss">{t.nearby.rematchOffered}</p>
+              )}
+              {netGame.opponentLeft && (
+                <p className="text-sm text-bark/80">{netGame.linkLost ? t.nearby.linkLost : t.nearby.opponentLeft}</p>
+              )}
+              <div className="grid grid-cols-2 gap-3 w-full">
+                <button onClick={onHome} className="py-3 rounded-2xl font-bold bg-oat/60 border border-clay active:scale-95">
+                  {t.nearby.toLobby}
+                </button>
+                <button
+                  onClick={() => (netGame.rematchMine ? netGame.cancelRematch() : netGame.requestRematch())}
+                  disabled={netGame.opponentLeft}
+                  className="py-3 rounded-2xl font-bold bg-moss text-sand shadow-rest active:scale-95 disabled:opacity-40"
+                >
+                  {netGame.rematchMine ? t.nearby.rematchWaiting : t.nearby.rematch}
+                </button>
+              </div>
+            </>
+          ) : (
+            <div className="grid grid-cols-2 gap-3 w-full">
+              <button onClick={onHome} className="py-3 rounded-2xl font-bold bg-oat/60 border border-clay active:scale-95">
+                {t.home}
+              </button>
+              <button
+                onClick={() => aiGame.startGame(aiGame.aiLevel)}
+                className="py-3 rounded-2xl font-bold bg-moss text-sand shadow-rest active:scale-95"
+              >
+                {t.playAgain}
+              </button>
+            </div>
+          )}
         </Overlay>
       )}
     </div>

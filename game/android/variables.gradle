@@ -1,5 +1,6 @@
 ext {
-    minSdkVersion = 22
+    // Android 12+: the BLE multiplayer library (proximity) needs API 31.
+    minSdkVersion = 31
     compileSdkVersion = 36
     targetSdkVersion = 36
     androidxActivityVersion = '1.8.0'

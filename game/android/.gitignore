@@ -3,6 +3,8 @@
 # Built application files
 *.apk
 *.aar
+# BLE multiplayer library (ble_proximity), shipped as files: docs/ble-multiplayer.md §7
+!app/libs/proximity-*.aar
 *.ap_
 *.aab
 

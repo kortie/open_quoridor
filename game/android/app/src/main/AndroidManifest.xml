@@ -38,4 +38,7 @@
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <!-- BLE multiplayer is optional: phones without BLE still get the app (AI games only).
+         The Bluetooth permissions come from the proximity-platform AAR manifest. -->
+    <uses-feature android:name="android.hardware.bluetooth_le" android:required="false" />
 </manifest>
