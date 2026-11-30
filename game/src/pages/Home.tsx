@@ -8,6 +8,7 @@ import { LangToggle } from '../components/LangToggle';
 import { useT } from '../i18n';
 import { PawnMark } from '../components/Icons';
 import { hasProximity } from '../services/proximity';
+import { LevelLine } from '../components/LevelBar';
 
 interface HomeProps {
   onGameStart: () => void;
@@ -63,6 +64,8 @@ export const Home: React.FC<HomeProps> = ({ onGameStart, onNearby, onAbout }) =>
           <div className="w-24 h-px bg-ochre" />
           <p className="text-oat">{t.tagline}</p>
         </div>
+
+        <LevelLine />
 
         {/* Game rules: web only (the app keeps a single uncluttered screen) */}
         {!OFFLINE && (

@@ -34,6 +34,13 @@ const ko = {
   lost: '패배',
   home: '홈',
   playAgain: '다시 하기',
+  xp: {
+    level: (n: number) => `레벨 ${n}`,
+    levelUp: (n: number) => `레벨 ${n} 달성!`,
+    toNext: (n: string) => `다음 레벨까지 ${n} XP`,
+    undo: '되돌리기를 써서 경험치가 절반이에요.',
+    short: '20수 미만 대국은 경험치가 없어요.',
+  },
 
   back: '돌아가기',
   developer: '개발자',
@@ -159,6 +166,13 @@ const en: typeof ko = {
   lost: 'You lose',
   home: 'Home',
   playAgain: 'Play again',
+  xp: {
+    level: (n: number) => `Level ${n}`,
+    levelUp: (n: number) => `Level ${n} reached!`,
+    toNext: (n: string) => `${n} XP to the next level`,
+    undo: 'Half XP: you went back a move.',
+    short: 'No XP for games under 20 moves.',
+  },
 
   back: 'Back',
   developer: 'Developer',

@@ -28,6 +28,14 @@ import {
   toBase64,
 } from '../net/protocol';
 import { Proximity, type ClientStateJson, type ParticipantJson, type UiStateJson } from '../services/proximity';
+import { useProgressStore, type Award } from './progressStore';
+import { MIN_HUMAN_PLIES } from '../progress/xp';
+
+/** Pays a won game once, if it ran long enough (docs/progression.md §5, §6). */
+function awardWin(gameStartTime: number, gameNo: number, plies: number): Award | null {
+  const short = plies < MIN_HUMAN_PLIES;
+  return useProgressStore.getState().award('Human', `net-${gameStartTime}-${gameNo}`, short ? 0 : 1, short ? 'short' : null);
+}
 
 export type NetResult = 'won' | 'lost' | 'draw' | 'void';
 
@@ -71,6 +79,8 @@ interface NetGameState {
   opponentLeft: boolean;
   /** This phone lost the session (not the other player leaving it). */
   linkLost: boolean;
+  /** XP paid for this game's win, for the result screen. */
+  xp: Award | null;
 
   open: (displayName: string | undefined) => Promise<void>;
   close: () => Promise<void>;
@@ -118,6 +128,7 @@ const initial = {
   rematchTheirs: false,
   opponentLeft: false,
   linkLost: false,
+  xp: null,
 };
 
 let listeners: PluginListenerHandle[] = [];
@@ -166,6 +177,7 @@ export const useNetGameStore = create<NetGameState>((set, get) => {
         sending: false,
         pendingTimeout: false,
         rejected: null,
+        xp: null,
       });
       sentAtPly = -1;
     }
@@ -200,6 +212,9 @@ export const useNetGameStore = create<NetGameState>((set, get) => {
       rematchTheirs: (v.rematch & opponentBit) !== 0,
     });
     if (over && !get().gameEndTime) patch.gameEndTime = now;
+    if (result === 'won' && (newGame || !get().xp)) {
+      patch.xp = awardWin(patch.gameStartTime ?? get().gameStartTime, v.gameNo, v.plies.length);
+    }
     set(patch);
     refreshMoves();
   };
@@ -217,7 +232,8 @@ export const useNetGameStore = create<NetGameState>((set, get) => {
     if (!s.view || s.mySeat === null || s.view.status !== Status.Playing || s.result) return;
     const winner = forfeitWinner(s.view, s.pendingTimeout);
     const result: NetResult = winner === s.mySeat ? 'won' : 'lost';
-    set({ result, gameStatus: statusOf(result), endReason: EndReason.Forfeit, gameEndTime: Date.now(), opponentLeft: true, linkLost: true, sending: false });
+    const xp = result === 'won' ? awardWin(s.gameStartTime, s.view.gameNo, s.view.plies.length) : null;
+    set({ result, gameStatus: statusOf(result), endReason: EndReason.Forfeit, gameEndTime: Date.now(), opponentLeft: true, linkLost: true, sending: false, xp });
     refreshMoves();
   };
 

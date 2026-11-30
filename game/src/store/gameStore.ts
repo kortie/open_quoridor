@@ -7,6 +7,8 @@ import {
   isValidWallPlacement,
 } from '../utils/gameLogic';
 import { getAIMove } from '../utils/aiLogic';
+import { useProgressStore, type Award } from './progressStore';
+import type { XpKind } from '../progress/xp';
 
 interface GameStoreExtended extends GameState {
   gameStartTime: number;
@@ -16,6 +18,10 @@ interface GameStoreExtended extends GameState {
    * started under an older id finished too late and its move is dropped.
    */
   gameId: number;
+  /** "Go back" was used in this game: a win then pays half (docs/progression.md X2). */
+  usedUndo: boolean;
+  /** XP paid for this game's win, for the result screen. */
+  xp: Award | null;
 }
 
 /** Board state after replaying `history` from the initial position. */
@@ -56,9 +62,11 @@ export const useGameStore = create<GameStoreExtended>((set, get) => ({
   gameStartTime: 0,
   gameEndTime: 0,
   gameId: 0,
+  usedUndo: false,
+  xp: null,
 
   startGame: (level: string) => {
-    set({ ...rebuild([], level), aiLevel: level as GameState['aiLevel'], gameStatus: 'playing', gameStartTime: Date.now(), gameEndTime: 0, gameId: get().gameId + 1 });
+    set({ ...rebuild([], level), aiLevel: level as GameState['aiLevel'], gameStatus: 'playing', gameStartTime: Date.now(), gameEndTime: 0, gameId: get().gameId + 1, usedUndo: false, xp: null });
   },
 
   playerMove: (row: number, col: number) => {
@@ -115,7 +123,7 @@ export const useGameStore = create<GameStoreExtended>((set, get) => ({
     // Rewind to just before the player's last move, dropping the AI's reply with it.
     const lastPlayerMove = state.moveHistory.map((m) => m.player).lastIndexOf('player');
     if (lastPlayerMove < 0) return;
-    set({ ...rebuild(state.moveHistory.slice(0, lastPlayerMove), state.aiLevel), gameId: state.gameId + 1 });
+    set({ ...rebuild(state.moveHistory.slice(0, lastPlayerMove), state.aiLevel), gameId: state.gameId + 1, usedUndo: true });
   },
 
   resignGame: () => {
@@ -163,12 +171,17 @@ function applyMove(state: GameState, move: Move) {
   if (newState.playerPos.row === 8) {
     newState.gameStatus = 'won';
     const gameEndTime = Date.now();
+    const { usedUndo, gameStartTime } = useGameStore.getState();
+    const xp = useProgressStore
+      .getState()
+      .award(state.aiLevel as XpKind, `ai-${gameStartTime}`, usedUndo ? 0.5 : 1, usedUndo ? 'undo' : null);
     useGameStore.setState({
       ...newState,
       selectedCell: null,
       validMoves: [],
       gameStatus: 'won',
       gameEndTime,
+      xp,
     });
     return;
   }

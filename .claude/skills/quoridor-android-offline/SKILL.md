@@ -50,6 +50,8 @@ cd android && ./gradlew assembleDebug   # → app/build/outputs/apk/debug/app-de
   - 3번은 벽을 끄는 동안 미리보기가 떠 있는 장면이다. `input motionevent DOWN`과 `MOVE`만 보내 손을 떼지 않은 채 캡처한다. 방향은 두 칸(120)보다 더 끌어야 정해진다.
   - 4번은 실제 두 기기로 BLE 대국을 연결해서 찍는다. 상대 기기 닉네임은 "친구"/"Friend"로 둔다.
   - 피처 그래픽의 보드는 2번 캡처에서 보드 SVG 영역을 잘라 쓴다.
+  - F971B가 없으면 에뮬레이터에서 `wm density 420`, `wm size 1248x1862`로 두면 WebView가 1248×1736(위 63px부터)이 되어 같은 크기로 찍힌다. 끝나면 `wm size reset`, `wm density reset`. CDP `Emulation.setDeviceMetricsOverride`는 WebView에서 화면이 깨지므로 쓰지 않는다. 회사 보안 워터마크가 있는 폰은 캡처에 쓰지 않는다.
+  - 홈의 레벨 줄은 localStorage `quoridor-progress`에 `totalXp`를 넣고 새로고침해서 찍는다(1.0 홈 스크린샷은 레벨 12, 1,450/2,300).
 
 ## 검증 (필수)
 

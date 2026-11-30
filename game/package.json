@@ -9,7 +9,8 @@
     "preview": "vite preview",
     "build:android": "tsc && vite build --mode android",
     "android:apk": "npm run build:android && npx cap sync android && cd android && ./gradlew assembleDebug",
-    "test:net": "esbuild src/net/protocol.check.ts --bundle --platform=node --alias:@engine=../backend/src/ai --outfile=node_modules/.cache/net-check.cjs --log-level=warning && node node_modules/.cache/net-check.cjs"
+    "test:net": "esbuild src/net/protocol.check.ts --bundle --platform=node --alias:@engine=../backend/src/ai --outfile=node_modules/.cache/net-check.cjs --log-level=warning && node node_modules/.cache/net-check.cjs",
+    "test:xp": "esbuild src/progress/xp.check.ts --bundle --platform=node --outfile=node_modules/.cache/xp-check.cjs --log-level=warning && node node_modules/.cache/xp-check.cjs"
   },
   "dependencies": {
     "@capacitor/android": "^6.2.2",

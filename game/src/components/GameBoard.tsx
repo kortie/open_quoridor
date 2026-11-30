@@ -1,6 +1,7 @@
 import React, { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { useGameStore } from '../store/gameStore';
 import { useNetGameStore } from '../store/netGameStore';
+import { XpGain } from './LevelBar';
 import { Position, Wall } from '../types';
 import { EndReason, REJECT } from '../net/protocol';
 import { useT } from '../i18n';
@@ -615,6 +616,7 @@ export const GameBoard: React.FC<GameBoardProps> = ({ onHome, mode = 'ai' }) => 
             )}
             {headerLabel} · {formatElapsed(gameState.gameEndTime - gameState.gameStartTime)}
           </p>
+          {won && (net ? netGame.xp : aiGame.xp) && <XpGain award={(net ? netGame.xp : aiGame.xp)!} />}
           {net ? (
             <>
               {netGame.rematchTheirs && !netGame.rematchMine && !netGame.opponentLeft && (
