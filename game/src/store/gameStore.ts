@@ -34,7 +34,7 @@ function rebuild(history: Move[], level: string): Partial<GameState> {
   }
   state.moveHistory = history;
   state.currentTurn = history.length % 2 === 0 ? 'player' : 'ai';
-  state.validMoves = getValidMoves(state.playerPos, state.board, state.aiPos);
+  state.validMoves = getValidMoves(state.playerPos, state.aiPos, state.walls);
   return state;
 }
 
@@ -94,7 +94,7 @@ export const useGameStore = create<GameStoreExtended>((set, get) => ({
       return;
     }
 
-    if (!isValidWallPlacement(wall, state.board, state.playerPos, state.aiPos, state.walls)) {
+    if (!isValidWallPlacement(wall, state.playerPos, state.aiPos, state.walls)) {
       console.warn('Invalid wall placement');
       return;
     }
@@ -190,7 +190,7 @@ function applyMove(state: GameState, move: Move) {
   const nextPos = nextPlayer === 'player' ? newState.playerPos : newState.aiPos;
   const opponentPos = nextPlayer === 'player' ? newState.aiPos : newState.playerPos;
 
-  const validMoves = getValidMoves(nextPos, newState.board, opponentPos);
+  const validMoves = getValidMoves(nextPos, opponentPos, newState.walls);
   newState.validMoves = validMoves;
   newState.currentTurn = nextPlayer;
   newState.selectedCell = null;

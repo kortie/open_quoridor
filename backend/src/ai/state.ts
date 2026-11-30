@@ -239,8 +239,9 @@ export function wallCutsPath(action: Action, cells: number[]): boolean {
 export function wallLegal(s: EState, action: Action, path0: number[], path1: number[]): boolean {
   if (wallConflicts(s.w, action)) return false;
   const w = addWall(s.w, action);
-  if (wallCutsPath(action, path0) && !wallsReachable(w, s.p0, 8, s.p1)) return false;
-  if (wallCutsPath(action, path1) && !wallsReachable(w, s.p1, 0, s.p0)) return false;
+  // Pawns are ignored, as in board.ts (official rule).
+  if (wallCutsPath(action, path0) && !wallsReachable(w, s.p0, 8, -1)) return false;
+  if (wallCutsPath(action, path1) && !wallsReachable(w, s.p1, 0, -1)) return false;
   return true;
 }
 
