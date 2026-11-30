@@ -86,9 +86,9 @@ gauntlet의 jobs는 코어 수보다 충분히 작게 둔다. 시간 제한 탐�
 - 평가 가중치를 감으로 바꾸고 selfplay 없이 "강해졌다"고 보고하지 않는다.
 - 약한 레벨을 만들려고 엔진 코드를 분기/복제하지 않는다. 설정값만 쓴다.
 - Expert에 노이즈를 넣지 않는다. 대신 점수가 사실상 같은(δ 이내) 수 중에서만 랜덤으로 고른다.
-- 벽 합법성 규칙(`board.ts` `wallConflicts`, 경로 보존)을 속도 때문에 느슨하게 만들지 않는다. 프론트 `gameLogic.ts`와 결과가 달라지면 `toMove`가 null을 내고 fallback으로 빠진다.
+- 벽 합법성 규칙(`board.ts` `wallConflicts`, 경로 보존)을 속도 때문에 느슨하게 만들지 않는다. 프론트 `gameLogic.ts`는 `board.ts`를 그대로 쓰는 어댑터라서, `state.ts`만 고치고 `board.ts`와 어긋나면 `toMove`가 null을 내고 fallback으로 빠진다.
 - `dist/`를 직접 고치지 않는다. 계측이 필요하면 `searchBestMove`가 돌려주는 `{depth, nodes, elapsedMs, root}`를 쓴다.
-- 평가와 수 순서에 상대 폰을 고려한 거리(`wallsDistance(..., opCell)`)를 쓰지 않는다. 그 BFS는 멀리 있는 상대 폰도 제자리에서 점프할 수 있는 장애물로 보기 때문에, 깊이 1에서 전진과 옆걸음이 같은 점수가 된다. 평가에는 폰을 무시한 거리(`opp = -1`)를 쓰고, 벽 합법성에만 규칙대로 폰을 고려한 도달성을 쓴다.
+- 평가와 수 순서에 상대 폰을 고려한 거리(`wallsDistance(..., opCell)`)를 쓰지 않는다. 그 BFS는 멀리 있는 상대 폰도 제자리에서 점프할 수 있는 장애물로 보기 때문에, 깊이 1에서 전진과 옆걸음이 같은 점수가 된다. 평가에도 벽 합법성에도 폰을 무시한 거리·도달성(`opp = -1`)을 쓴다. 벽 합법성은 공식 규칙대로 폰을 무시한다.
 - `tools/baseline_ai/`는 고치지 않는다(`getBestMove`의 `overrides` 인자만 예외).
 
 ## 구현 위치 (현재)

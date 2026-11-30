@@ -1,4 +1,5 @@
 apply plugin: 'com.android.application'
+apply plugin: 'kotlin-android'
 
 android {
     namespace "com.juanstudio.wallgame"
@@ -38,8 +39,11 @@ android {
             if (keystorePropsFile.exists()) {
                 signingConfig signingConfigs.release
             }
-            minifyEnabled false
-            proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
+            // R8: shrink and obfuscate. Keep build/outputs/mapping/release/mapping.txt for
+            // every release (upload it to Play Console) or crash stacks cannot be read.
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
         }
     }
 }
@@ -58,13 +62,30 @@ dependencies {
     implementation project(':capacitor-android')
     // In-app "coffee" donation (BillingPlugin).
     implementation "com.android.billingclient:billing:7.1.1"
+    // BLE multiplayer (docs/ble-multiplayer.md). proximity-crypto-*.jar comes in through the
+    // libs fileTree above. The library ships as files, so its dependencies are listed here
+    // (versions from its DEPENDENCIES.md).
+    implementation files('libs/proximity-core-0.1.0.aar')
+    implementation files('libs/proximity-platform-0.1.0.aar')
+    implementation "org.jetbrains.kotlinx:kotlinx-coroutines-android:1.10.2"
+    implementation "com.squareup.wire:wire-runtime:5.5.1"
+    implementation "org.bouncycastle:bcprov-jdk18on:1.85"
+    testImplementation files('libs/proximity-testing-0.1.0.aar')
     testImplementation "junit:junit:$junitVersion"
+    testImplementation 'org.jetbrains.kotlinx:kotlinx-coroutines-test:1.10.2'
     androidTestImplementation "androidx.test.ext:junit:$androidxJunitVersion"
     androidTestImplementation "androidx.test.espresso:espresso-core:$androidxEspressoCoreVersion"
     implementation project(':capacitor-cordova-android-plugins')
 }
 
 apply from: 'capacitor.build.gradle'
+
+// Match the Java 17 target set in capacitor.build.gradle.
+kotlin {
+    compilerOptions {
+        jvmTarget = org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17
+    }
+}
 
 try {
     def servicesJSON = file('google-services.json')

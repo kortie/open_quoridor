@@ -4,10 +4,16 @@ import {
   hasAnchor,
   splitWalls,
   blocked,
-  shortestPath,
-  canReachGoal,
+  wallsPath,
+  wallsReachable,
   Walls,
 } from './pathfind.js';
+
+/*
+ * These are THE rules of the game. The app's UI (game/src/utils/gameLogic.ts) and the BLE
+ * multiplayer replay check go through this file; state.ts holds a faster copy for the
+ * search, kept equal to this one by tests/ai.state.test.ts. Change rules here first.
+ */
 
 export function initBoard(): QState {
   return {
@@ -108,7 +114,7 @@ function singleWall(wall: WallPlacement): Walls {
 /**
  * True if the new wall severs an edge of this shortest path. A wall that leaves
  * the current shortest path intact cannot disconnect the player, so callers can
- * skip the BFS in that case. Jump edges are treated conservatively as cut.
+ * skip the BFS in that case. Non-adjacent steps are treated conservatively as cut.
  */
 function cutsPath(wall: WallPlacement, cells: number[]): boolean {
   if (cells.length === 0) return true;
@@ -128,14 +134,18 @@ function cutsPath(wall: WallPlacement, cells: number[]): boolean {
 
 /**
  * Returns a predicate for wall legality in `state`. Both players' shortest paths
- * are computed once (or supplied) so most candidates need no BFS at all.
+ * are computed once so most candidates need no BFS at all.
+ *
+ * Official rule: a wall may not cut either player off from their goal row, judged on
+ * the walls alone. Pawns are ignored: a pawn can always step around or jump the other
+ * one eventually, so it never makes a path impassable.
  */
-export function wallLegalityChecker(
-  state: QState,
-  paths?: [number[], number[]]
-): (action: Action) => boolean {
-  const p1 = paths ? paths[0] : shortestPath(state, 0).cells;
-  const p2 = paths ? paths[1] : shortestPath(state, 1).cells;
+export function wallLegalityChecker(state: QState): (action: Action) => boolean {
+  const w = splitWalls(state.h_walls, state.v_walls);
+  const c1 = state.p1_row * 9 + state.p1_col;
+  const c2 = state.p2_row * 9 + state.p2_col;
+  const p1 = wallsPath(w, c1, 8, -1).cells;
+  const p2 = wallsPath(w, c2, 0, -1).cells;
 
   return (action: Action) => {
     const wall = decodeWallAction(action);
@@ -143,8 +153,9 @@ export function wallLegalityChecker(
     if (wallConflicts(wall, state.h_walls, state.v_walls)) return false;
 
     const test = withWall(state, wall);
-    if (cutsPath(wall, p1) && !canReachGoal(test, 0)) return false;
-    if (cutsPath(wall, p2) && !canReachGoal(test, 1)) return false;
+    const tw = splitWalls(test.h_walls, test.v_walls);
+    if (cutsPath(wall, p1) && !wallsReachable(tw, c1, 8, -1)) return false;
+    if (cutsPath(wall, p2) && !wallsReachable(tw, c2, 0, -1)) return false;
     return true;
   };
 }

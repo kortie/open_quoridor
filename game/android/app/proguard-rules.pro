@@ -1,21 +1,17 @@
-# Add project specific ProGuard rules here.
-# You can control the set of applied configuration files using the
-# proguardFiles setting in build.gradle.
+# R8 rules for the release build (minifyEnabled true).
 #
-# For more details, see
-#   http://developer.android.com/guide/developing/tools/proguard.html
+# Capacitor keeps its plugin classes and @PluginMethod methods through the consumer rules
+# in capacitor-android, which covers BillingPlugin and ProximityPlugin. Play Billing,
+# kotlinx.coroutines and Wire ship their own consumer rules. The proximity AARs ship
+# none; the app only calls them directly and they use no reflection.
 
-# If your project uses WebView with JS, uncomment the following
-# and specify the fully qualified class name to the JavaScript interface
-# class:
-#-keepclassmembers class fqcn.of.javascript.interface.for.webview {
-#   public *;
-#}
+# Capacitor reads @CapacitorPlugin(permissions = [@Permission ...]) at runtime. R8 full mode
+# (AGP 8 default) drops annotations whose types are not kept; ProximityPlugin then crashed
+# with an NPE in Plugin.getPermissionStates() on the release build only.
+-keepattributes RuntimeVisibleAnnotations,AnnotationDefault
+-keep @interface com.getcapacitor.annotation.** { *; }
+-keep @interface com.getcapacitor.PluginMethod { *; }
 
-# Uncomment this to preserve the line number information for
-# debugging stack traces.
-#-keepattributes SourceFile,LineNumberTable
-
-# If you keep the line number information, uncomment this to
-# hide the original source file name.
-#-renamesourcefileattribute SourceFile
+# Readable crash stacks with mapping.txt, without exposing source file names.
+-keepattributes SourceFile,LineNumberTable
+-renamesourcefileattribute SourceFile

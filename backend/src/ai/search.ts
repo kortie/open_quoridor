@@ -114,19 +114,16 @@ interface NodePaths {
 }
 
 /**
- * Shortest paths ignoring pawns, matching the evaluator. Wall legality uses the
- * rules' pawn-aware reachability, so a path running through the other pawn is not
- * trusted as a legality shortcut (an empty path forces the full BFS check).
+ * Shortest paths ignoring pawns. The evaluator and wall legality (official rule) both
+ * ignore pawns, so these paths double as the legality shortcut.
  */
 function nodePaths(s: EState): NodePaths {
   const k = cellsOf(s);
   const my = wallsPath(s.w, k.me, k.myGoal, -1);
   const op = wallsPath(s.w, k.op, k.opGoal, -1);
-  const myLegal = my.cells.includes(k.op) ? [] : my.cells;
-  const opLegal = op.cells.includes(k.me) ? [] : op.cells;
   return s.turn === 0
-    ? { my, op, path0: myLegal, path1: opLegal }
-    : { my, op, path0: opLegal, path1: myLegal };
+    ? { my, op, path0: my.cells, path1: op.cells }
+    : { my, op, path0: op.cells, path1: my.cells };
 }
 
 function moverWalls(s: EState): number {

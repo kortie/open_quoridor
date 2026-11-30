@@ -11,8 +11,8 @@ const AI_REQUEST_TIMEOUT_MS = 10000;
 
 async function getEngineMove(state: GameState): Promise<Move | null> {
   try {
-    const validMoves = getValidMoves(state.aiPos, state.board, state.playerPos);
-    const validWalls = getValidWallPositions(state.board, state.playerPos, state.aiPos, 'ai', state.walls);
+    const validMoves = getValidMoves(state.aiPos, state.playerPos, state.walls);
+    const validWalls = getValidWallPositions(state.playerPos, state.aiPos, 'ai', state.walls);
 
     if (validMoves.length === 0) return null;
 
@@ -49,7 +49,7 @@ async function getEngineMove(state: GameState): Promise<Move | null> {
 }
 
 function getFallbackMove(state: GameState): Move | null {
-  const validMoves = getValidMoves(state.aiPos, state.board, state.playerPos);
+  const validMoves = getValidMoves(state.aiPos, state.playerPos, state.walls);
   if (validMoves.length === 0) return null;
 
   // Prefer moving toward goal
@@ -71,7 +71,7 @@ function getFallbackMove(state: GameState): Move | null {
 
 /** Offline (Android) build: same request shape, answered by the on-device engine. */
 async function getOfflineMove(state: GameState): Promise<Move | null> {
-  const validMoves = getValidMoves(state.aiPos, state.board, state.playerPos);
+  const validMoves = getValidMoves(state.aiPos, state.playerPos, state.walls);
   if (validMoves.length === 0) return null;
   // Loaded on demand so the web build does not ship the engine.
   const { getLocalAIMove } = await import('../engine/localAi');
@@ -83,7 +83,7 @@ async function getOfflineMove(state: GameState): Promise<Move | null> {
     playerWallsLeft: state.playerWallsLeft,
     walls: state.walls,
     validMoves,
-    validWalls: getValidWallPositions(state.board, state.playerPos, state.aiPos, 'ai', state.walls),
+    validWalls: getValidWallPositions(state.playerPos, state.aiPos, 'ai', state.walls),
   });
 }
 

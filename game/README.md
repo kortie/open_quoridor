@@ -211,4 +211,5 @@ adb install -r android/app/build/outputs/apk/debug/app-debug.apk
 
 패키지명: `com.juanstudio.wallgame`.
 요구 사항: Node 18 이상(Capacitor 6), JDK 17, Android SDK(`ANDROID_HOME`). 처음 빌드할 때는 `android/local.properties`에 `sdk.dir=<SDK 경로>`가 필요합니다.
-엔진이 BigInt를 쓰므로 Android System WebView 67 이상이 필요합니다.
+지원 기기: Android 12(API 31) 이상. BLE 대전 라이브러리(`android/app/libs/proximity-*`)가 API 31을 요구합니다. 설계는 `docs/ble-multiplayer.md`에 있습니다.
+릴리스 빌드(`./gradlew assembleRelease`/`bundleRelease`)는 R8로 축소·난독화합니다. 릴리스마다 `android/app/build/outputs/mapping/release/mapping.txt`를 보관하세요(Play Console에 업로드). 이 파일이 없으면 크래시 스택을 읽을 수 없습니다.

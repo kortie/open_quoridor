@@ -4,13 +4,14 @@ import { useAuthStore } from './store/authStore';
 import { GameBoard } from './components/GameBoard';
 import { Home } from './pages/Home';
 import { About } from './pages/About';
+import { NearbyLobby } from './pages/NearbyLobby';
 import { Leaderboard } from './components/Leaderboard';
 import { UserProfile } from './components/UserProfile';
 import { saveGameRecord } from './services/gameService';
 import { OFFLINE } from './config';
 import { useT } from './i18n';
 
-type Page = 'home' | 'game' | 'about' | 'leaderboard' | 'profile';
+type Page = 'home' | 'game' | 'nearby' | 'about' | 'leaderboard' | 'profile';
 
 function App() {
   const t = useT();
@@ -60,7 +61,15 @@ function App() {
   const renderContent = () => {
     switch (currentPage) {
       case 'home':
-        return <Home onGameStart={() => setCurrentPage('game')} onAbout={() => setCurrentPage('about')} />;
+        return (
+          <Home
+            onGameStart={() => setCurrentPage('game')}
+            onNearby={() => setCurrentPage('nearby')}
+            onAbout={() => setCurrentPage('about')}
+          />
+        );
+      case 'nearby':
+        return <NearbyLobby onBack={() => setCurrentPage('home')} />;
       case 'about':
         return <About onBack={() => setCurrentPage('home')} />;
       case 'game':
@@ -94,7 +103,7 @@ function App() {
   return (
     <div>
       {/* Navigation Bar */}
-      {!OFFLINE && currentPage !== 'game' && (
+      {!OFFLINE && currentPage !== 'game' && currentPage !== 'nearby' && (
         <nav className="bg-bark border-b border-clay/40 px-4 py-4">
           <div className="max-w-6xl mx-auto flex justify-between items-center">
             <h1
