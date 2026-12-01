@@ -61,7 +61,7 @@ dependencies {
     implementation "androidx.core:core-splashscreen:$coreSplashScreenVersion"
     implementation project(':capacitor-android')
     // In-app "coffee" donation (BillingPlugin).
-    implementation "com.android.billingclient:billing:7.1.1"
+    implementation "com.android.billingclient:billing:8.0.0"
     // BLE multiplayer (docs/ble-multiplayer.md). proximity-crypto-*.jar comes in through the
     // libs fileTree above. The library ships as files, so its dependencies are listed here
     // (versions from its DEPENDENCIES.md).

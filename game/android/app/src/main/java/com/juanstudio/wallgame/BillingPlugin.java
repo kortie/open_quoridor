@@ -70,14 +70,14 @@ public class BillingPlugin extends Plugin implements PurchasesUpdatedListener {
             .build();
 
         client.queryProductDetailsAsync(params, (result, details) -> {
-            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || details.isEmpty()) {
+            if (result.getResponseCode() != BillingClient.BillingResponseCode.OK || details.getProductDetailsList().isEmpty()) {
                 call.reject("Product not available: " + result.getDebugMessage(), "unavailable");
                 return;
             }
             BillingFlowParams flow = BillingFlowParams.newBuilder()
                 .setProductDetailsParamsList(Collections.singletonList(
                     BillingFlowParams.ProductDetailsParams.newBuilder()
-                        .setProductDetails(details.get(0))
+                        .setProductDetails(details.getProductDetailsList().get(0))
                         .build()))
                 .build();
 
