@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Quoridor 개인정보처리방침 · Privacy Policy</title>
+<meta name="description" content="Quoridor Android 앱(com.juanstudio.wallgame)의 개인정보처리방침 / Privacy Policy for the Quoridor Android app.">
+<style>
+  :root {
+    --bg: #f6f1e7;
+    --panel: #fffaf0;
+    --text: #2b2420;
+    --muted: #6b5f55;
+    --accent: #a4532f;
+    --line: #e2d6c3;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1d1916;
+      --panel: #26211d;
+      --text: #ece3d6;
+      --muted: #b3a697;
+      --accent: #e08a5f;
+      --line: #3a322b;
+    }
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0;
+    background: var(--bg);
+    color: var(--text);
+    font: 16px/1.7 -apple-system, BlinkMacSystemFont, "Segoe UI", "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+  }
+  main { max-width: 760px; margin: 0 auto; padding: 32px 16px 64px; }
+  nav { display: flex; gap: 12px; margin-bottom: 24px; font-size: 15px; }
+  nav a { color: var(--accent); }
+  article {
+    background: var(--panel);
+    border: 1px solid var(--line);
+    border-radius: 12px;
+    padding: 24px 20px;
+    margin-bottom: 32px;
+  }
+  h1 { font-size: 1.6rem; line-height: 1.3; margin: 0 0 4px; }
+  h2 { font-size: 1.15rem; margin: 28px 0 8px; padding-top: 16px; border-top: 1px solid var(--line); }
+  .meta { color: var(--muted); font-size: 14px; margin: 0 0 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 15px; margin: 8px 0; }
+  th, td { text-align: left; vertical-align: top; padding: 8px 6px; border-bottom: 1px solid var(--line); }
+  th { color: var(--muted); font-weight: 600; }
+  code { font-size: 0.9em; overflow-wrap: anywhere; }
+  a { color: var(--accent); overflow-wrap: anywhere; }
+  ul { padding-left: 1.3em; }
+</style>
+</head>
+<body>
+<main>
+<nav><a href="#ko">한국어</a><a href="#en">English</a></nav>
+
+<article id="ko" lang="ko">
+  <h1>Quoridor 개인정보처리방침</h1>
+  <p class="meta">시행일: 2026년 12월 1일 · 앱: Quoridor (Android, <code>com.juanstudio.wallgame</code>) · 개발자: Juan Studio</p>
+
+  <p>Juan Studio(이하 “개발자”)는 Quoridor 앱(이하 “앱”)을 이용하는 분의 개인정보를 소중히 여깁니다. 이 방침은 앱이 어떤 정보를 다루고, 그 정보가 어디에 저장되며, 누구와 공유되는지 설명합니다.</p>
+
+  <h2>1. 요약</h2>
+  <ul>
+    <li>앱은 회원가입이나 로그인 없이 동작합니다.</li>
+    <li>개발자는 별도의 서버를 운영하지 않으며, 이용자의 개인정보를 수집하거나 보관하지 않습니다.</li>
+    <li>광고, 분석(통계) 도구, 추적 도구를 사용하지 않습니다.</li>
+    <li>게임 진행 기록과 설정은 이용자의 기기에만 저장됩니다.</li>
+  </ul>
+
+  <h2>2. 기기에만 저장되는 정보</h2>
+  <p>아래 정보는 앱이 기능을 제공하기 위해 이용자의 기기 안에만 저장하며, 개발자에게 전송되지 않습니다.</p>
+  <table>
+    <tr><th>항목</th><th>목적</th></tr>
+    <tr><td>게임 진행도(경험치, 레벨, 승리 기록)</td><td>레벨과 진행 상황 표시</td></tr>
+    <tr><td>언어 설정</td><td>선택한 언어(한국어/영어)로 화면 표시</td></tr>
+    <tr><td>근처 대전용 이름(닉네임)</td><td>근처 친구와 대전할 때 상대에게 보여 줄 이름</td></tr>
+  </table>
+  <p>앱을 삭제하거나 기기 설정에서 앱 데이터를 지우면 이 정보는 모두 삭제됩니다.</p>
+
+  <h2>3. 근처 친구와 대전 (Bluetooth)</h2>
+  <ul>
+    <li>이 기능을 쓰면 앱은 Bluetooth 저전력(BLE)으로 가까운 기기를 찾아 직접 연결합니다. 이를 위해 Android의 “근처 기기” 권한(Bluetooth 검색·광고·연결)을 요청합니다.</li>
+    <li>연결된 상대 기기와는 이용자가 입력한 이름, 게임의 수(말 이동과 벽 위치), 연결에 필요한 임시 정보만 주고받습니다. 이 통신은 암호화되며, 인터넷이나 개발자의 서버를 거치지 않습니다.</li>
+    <li>Bluetooth 검색은 위치를 파악하는 데 사용하지 않으며, 앱은 위치 권한을 요청하지 않습니다.</li>
+    <li>두 기기를 가볍게 부딪혀 연결하는 기능(범프)을 위해 기기의 움직임 센서를 사용합니다. 센서 값은 연결 순간을 알아내는 데에만 기기 안에서 쓰이며, 저장하거나 전송하지 않습니다.</li>
+    <li>이 기능을 쓰지 않으면 위 권한은 요청되지 않습니다. 권한은 언제든 기기 설정에서 거둘 수 있습니다.</li>
+  </ul>
+
+  <h2>4. 커피 후원 (인앱 결제)</h2>
+  <p>앱의 “커피 후원”은 Google Play 결제 시스템으로 처리됩니다. 결제 정보(카드 번호 등)는 Google이 처리하며 개발자는 이를 받지 않습니다. 개발자는 Google Play가 판매자에게 제공하는 주문 정보(주문 번호, 상품, 일시 등)만 받을 수 있으며, 이는 환불 등 결제 관련 문의에 대응하는 데에만 사용합니다. Google의 정보 처리에 대해서는 <a href="https://policies.google.com/privacy">Google 개인정보처리방침</a>을 참고하세요.</p>
+
+  <h2>5. 개인정보의 제3자 제공</h2>
+  <p>개발자는 이용자의 개인정보를 수집하지 않으므로 제3자에게 제공하거나 판매하지 않습니다. 위 4항의 결제는 이용자와 Google 사이에서 직접 이루어집니다.</p>
+
+  <h2>6. 아동의 개인정보</h2>
+  <p>앱은 누구의 개인정보도 수집하지 않으며, 만 14세 미만 아동의 개인정보도 수집하지 않습니다.</p>
+
+  <h2>7. 방침의 변경</h2>
+  <p>앱의 기능이 바뀌어 다루는 정보가 달라지면 이 방침을 고치고, 이 페이지의 시행일을 갱신합니다.</p>
+
+  <h2>8. 문의</h2>
+  <p>개인정보와 관련된 문의는 아래로 연락해 주세요.<br>
+  Juan Studio · <a href="mailto:kortie00@gmail.com">kortie00@gmail.com</a></p>
+</article>
+
+<article id="en" lang="en">
+  <h1>Quoridor Privacy Policy</h1>
+  <p class="meta">Effective date: December 1, 2026 · App: Quoridor (Android, <code>com.juanstudio.wallgame</code>) · Developer: Juan Studio</p>
+
+  <p>Juan Studio (“we”) respects the privacy of people who use the Quoridor app (the “App”). This policy explains what information the App handles, where it is stored, and who it is shared with.</p>
+
+  <h2>1. Summary</h2>
+  <ul>
+    <li>The App works without an account or sign-in.</li>
+    <li>We do not run any server, and we do not collect or keep your personal information.</li>
+    <li>The App contains no advertising, analytics, or tracking tools.</li>
+    <li>Your game progress and settings are stored only on your device.</li>
+  </ul>
+
+  <h2>2. Information stored only on your device</h2>
+  <p>The App keeps the following on your device so its features work. None of it is sent to us.</p>
+  <table>
+    <tr><th>Item</th><th>Purpose</th></tr>
+    <tr><td>Game progress (XP, level, wins)</td><td>Showing your level and progress</td></tr>
+    <tr><td>Language setting</td><td>Showing the App in the language you chose (Korean/English)</td></tr>
+    <tr><td>Name for nearby play</td><td>The name shown to your opponent in nearby games</td></tr>
+  </table>
+  <p>Uninstalling the App or clearing its data in your device settings deletes all of this information.</p>
+
+  <h2>3. Play a friend nearby (Bluetooth)</h2>
+  <ul>
+    <li>When you use this feature, the App finds and connects directly to a nearby device over Bluetooth Low Energy (BLE). For this it asks for Android’s “Nearby devices” permission (Bluetooth scan, advertise, and connect).</li>
+    <li>The App exchanges only the name you entered, the game moves (pawn moves and wall positions), and temporary data needed for the connection with the connected device. This traffic is encrypted and does not go over the internet or through any server of ours.</li>
+    <li>Bluetooth scanning is not used to determine your location, and the App does not ask for location permission.</li>
+    <li>To connect by gently bumping two devices together, the App uses the device’s motion sensor. Sensor readings are used on the device only to detect the bump; they are not stored or sent anywhere.</li>
+    <li>These permissions are not requested unless you use this feature, and you can revoke them at any time in your device settings.</li>
+  </ul>
+
+  <h2>4. Coffee donation (in-app purchase)</h2>
+  <p>The “coffee” donation in the App is processed by Google Play’s billing system. Your payment details (such as card numbers) are handled by Google and are never sent to us. We may receive only the order information that Google Play provides to sellers (such as order number, item, and date), and we use it only to respond to refund or payment inquiries. For how Google handles information, see the <a href="https://policies.google.com/privacy">Google Privacy Policy</a>.</p>
+
+  <h2>5. Sharing with third parties</h2>
+  <p>Because we do not collect personal information, we do not share or sell it to anyone. The payment in section 4 takes place directly between you and Google.</p>
+
+  <h2>6. Children’s privacy</h2>
+  <p>The App does not collect personal information from anyone, including children.</p>
+
+  <h2>7. Changes to this policy</h2>
+  <p>If a change to the App affects what information it handles, we will update this policy and the effective date on this page.</p>
+
+  <h2>8. Contact</h2>
+  <p>For privacy questions, please contact:<br>
+  Juan Studio · <a href="mailto:kortie00@gmail.com">kortie00@gmail.com</a></p>
+</article>
+</main>
+</body>
+</html>
